@@ -1,5 +1,0 @@
-Raport Statystyk Gości:
-Całkowita liczba gości: 4
-Goście VIP: 2
-Lojalni klienci: 1
-Statystyki poziomów lojalności: {'Silver': 3, 'Bronze': 1}
