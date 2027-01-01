@@ -8,9 +8,15 @@ from reportlab.lib.pagesizes import A4
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import cm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 import os
 
 logger = logging.getLogger('hotel_reservation_app')
+
+FONT_NAME = 'DejaVuSans'
+FONT_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'assets', 'fonts', 'DejaVuSans.ttf')
+pdfmetrics.registerFont(TTFont(FONT_NAME, FONT_PATH))
 
 INVOICE_STATUSES = ["oczekująca", "opłacona", "częściowo opłacona"]
 INVOICE_STATUS_MAPPING = {
@@ -162,11 +168,13 @@ Status Płatności: {REVERSE_INVOICE_STATUS_MAPPING.get(invoice.status, invoice.
             filename = f"invoice_{invoice.invoice_id}.pdf"
             doc = SimpleDocTemplate(filename, pagesize=A4)
             styles = getSampleStyleSheet()
+            styles['Heading2'].fontName = FONT_NAME
             elements = []
 
             title_style = ParagraphStyle(
                 'CustomTitle',
                 parent=styles['Heading1'],
+                fontName=FONT_NAME,
                 fontSize=24,
                 spaceAfter=30,
                 alignment=1
@@ -183,7 +191,7 @@ Status Płatności: {REVERSE_INVOICE_STATUS_MAPPING.get(invoice.status, invoice.
             ]
             info_table = Table(invoice_info, colWidths=[5*cm, 10*cm])
             info_table.setStyle(TableStyle([
-                ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+                ('FONTNAME', (0, 0), (-1, -1), FONT_NAME),
                 ('FONTSIZE', (0, 0), (-1, -1), 12),
                 ('GRID', (0, 0), (-1, -1), 1, colors.black),
                 ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
@@ -199,8 +207,8 @@ Status Płatności: {REVERSE_INVOICE_STATUS_MAPPING.get(invoice.status, invoice.
                 line_items.append([item['description'], f"{item['amount']:.2f}"])
             items_table = Table(line_items, colWidths=[12*cm, 3*cm])
             items_table.setStyle(TableStyle([
-                ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-                ('FONTSIZE', (0, 0), (-1, -1), 12),
+                ('FONTNAME', (0, 0), (-1, -1), FONT_NAME),
+                ('FONTSIZE', (0, 0), (-1, -1), 11),
                 ('GRID', (0, 0), (-1, -1), 1, colors.black),
                 ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
                 ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
@@ -217,7 +225,7 @@ Status Płatności: {REVERSE_INVOICE_STATUS_MAPPING.get(invoice.status, invoice.
             ]
             summary_table = Table(summary, colWidths=[5*cm, 10*cm])
             summary_table.setStyle(TableStyle([
-                ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+                ('FONTNAME', (0, 0), (-1, -1), FONT_NAME),
                 ('FONTSIZE', (0, 0), (-1, -1), 12),
                 ('GRID', (0, 0), (-1, -1), 1, colors.black),
                 ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
